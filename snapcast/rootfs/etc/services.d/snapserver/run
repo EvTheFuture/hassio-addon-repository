@@ -116,6 +116,23 @@ if bashio::config.true 'server.enable_stream_airplay'; then
     sources+=("source = airplay:///usr/bin/shairport-sync?name=$(rawurlencode "$airplay_name")&devicename=$(rawurlencode "$airplay_device_name")&port=${airplay_port}")
 fi
 
+# ------------------------------------------------------------------------------
+# Custom sources
+# Added last, since a meta source can only use sources defined before it
+# ------------------------------------------------------------------------------
+if bashio::config.has_value 'server.custom_streams'; then
+    while IFS= read -r custom_stream; do
+        # Accept both a plain source URI and a complete "source = ..." line
+        if [[ "$custom_stream" =~ ^[[:space:]]*source[[:space:]]*=[[:space:]]*(.*)$ ]]; then
+            custom_stream="${BASH_REMATCH[1]}"
+        fi
+
+        if [[ -n "${custom_stream//[[:space:]]/}" ]]; then
+            sources+=("source = ${custom_stream}")
+        fi
+    done <<< "$(bashio::config 'server.custom_streams')"
+fi
+
 # Compose the snapserver configuration from the enabled sources
 {
     echo "[stream]"

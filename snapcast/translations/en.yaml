@@ -59,7 +59,7 @@ configuration:
         description: RTSP listening port for shairport-sync. Default is 5000.
       custom_streams:
         name: Custom streams
-        description: Additional raw snapserver source lines, one per stream.
+        description: Additional Snapcast sources, one per entry, for example "meta:///AirPlay/Spotify?name=Auto". See the documentation.
   client:
     name: Snapcast client
     description: Runs a Snapcast client that plays audio from a server.

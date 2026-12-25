@@ -23,12 +23,44 @@ Prebuilt images are available for `amd64` and `aarch64`.
 ## Web interface
 When `enable_web` is on, the Snapweb interface is available on port 1780. Use the "Open Web UI" button on the add-on page, or browse to `http://<your-ha-ip>:1780/` directly.
 
-Snapcast plays one source per client group at a time and does not switch automatically. To hear a given source, open Snapweb and set the group's source to the stream you want (for example AirPlay or Spotify). The selection is remembered across restarts.
+Snapcast plays one source per client group at a time. To hear a given source, open Snapweb and set the group's source to the stream you want (for example AirPlay or Spotify). The selection is remembered across restarts. To follow whichever source is playing, see [Automatic source switching](#automatic-source-switching).
 
 ## Streaming from an Apple device (AirPlay)
 With `enable_stream_airplay` on, the add-on advertises an AirPlay receiver on the network. Pick it from the AirPlay output picker on your iPhone, iPad or Mac and start playback, then set a client group's source to the AirPlay stream in Snapweb.
 
 Discovery relies on mDNS, so the add-on runs on the host network. If the receiver does not appear on your device, make sure no other mDNS responder is conflicting on the network.
+
+### AirPlay connects but there is no sound
+If the song title shows up in Snapweb but everything is silent, the audio is most likely blocked by the network. The connection and the song title use TCP, but the audio is sent over UDP.
+
+Try with the Apple device on the same network as Home Assistant. If that works, allow the following in the firewall between the two networks:
+
+- Apple device to Home Assistant: TCP 5000 (`airplay_port`) and UDP 6001-6010
+- Home Assistant to Apple device: UDP, all ports (used for timing)
+
+A VPN on the Apple device or a guest Wi-Fi can cause the same problem.
+
+## Automatic source switching
+A Snapcast `meta` source plays whichever of its sources is active. Add this entry to `custom_streams`:
+
+```
+meta:///AirPlay/Spotify?name=Auto
+```
+
+Restart the add-on and set the client groups to `Auto` once in Snapweb. If several sources play at the same time, the first one in the list is used.
+
+The names must match `airplay_name` and `librespot_name`, and both sources must be enabled. Otherwise the server cannot start.
+
+## Custom sources
+Each entry in `custom_streams` is a Snapcast source. They are added after the Spotify and AirPlay sources, in the order they are listed. Put a `meta` source last, since it can only use sources defined before it.
+
+This example receives audio over TCP on port 4953:
+
+```
+tcp://0.0.0.0:4953?name=TCP
+```
+
+See the [Snapcast documentation](https://github.com/snapcast/snapcast/blob/develop/doc/configuration.md) for all source types.
 
 ## Spotify limitations
 Spotify is phasing out the access that librespot depends on. On affected accounts, every track is skipped without any sound and the log shows:
@@ -70,7 +102,7 @@ The following configuration options exist.
 - `airplay_name`: The name of the AirPlay stream as shown in Snapcast.
 - `airplay_device_name`: The name shown in the AirPlay picker on your Apple device.
 - `airplay_port`: RTSP listening port for shairport-sync. Default is 5000.
-- `custom_streams`: Additional raw snapserver source lines, one per stream.
+- `custom_streams`: List of additional Snapcast sources, one per entry. See [Custom sources](#custom-sources).
 
 ### Client
 - `enable`: true|false. Enable the Snapcast client.

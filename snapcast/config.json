@@ -1,6 +1,6 @@
 {
   "name": "Snapcast",
-  "version": "0.8.5",
+  "version": "0.8.6",
   "image": "ghcr.io/evthefuture/{arch}-addon-snapcast",
   "init": false,
   "stage": "stable",
@@ -37,7 +37,8 @@
       "airplay_name": "AirPlay",
       "airplay_device_name": "Snapcast",
       "airplay_ignore_volume_control": true,
-      "airplay_port": 5000
+      "airplay_port": 5000,
+      "custom_streams": []
     },
     "client": {
       "enable": false,
@@ -65,7 +66,7 @@
       "airplay_ignore_volume_control": "bool",
       "airplay_default_volume": "float?",
       "airplay_port": "port?",
-      "custom_streams": "str?"
+      "custom_streams": ["str?"]
     },
     "client": {
       "enable": "bool",
