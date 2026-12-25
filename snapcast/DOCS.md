@@ -8,7 +8,7 @@ This add-on allows you to run a Snapcast server and/or client on Home Assistant 
 
 ## Features
 - Synchronized multiroom playback across all connected Snapcast clients.
-- Spotify source via librespot (Spotify Connect).
+- Spotify source via librespot (Spotify Connect). See [Spotify limitations](#spotify-limitations).
 - AirPlay source via shairport-sync, so any audio from an iPhone, iPad or Mac can be streamed into Snapcast.
 - Built-in Snapweb web interface for controlling clients and switching sources.
 - The last selected source per group is remembered across restarts.
@@ -16,7 +16,9 @@ This add-on allows you to run a Snapcast server and/or client on Home Assistant 
 ## Installation
 - In the Home Assistant Apps Store, add the repository: https://github.com/EvTheFuture/hassio-addon-repository
 - Search for Snapcast and install the app.
-- Start the app. On first start it builds the image, which can take a while on slower hardware.
+- Start the app.
+
+Prebuilt images are available for `amd64` and `aarch64`.
 
 ## Web interface
 When `enable_web` is on, the Snapweb interface is available on port 1780. Use the "Open Web UI" button on the add-on page, or browse to `http://<your-ha-ip>:1780/` directly.
@@ -27,6 +29,26 @@ Snapcast plays one source per client group at a time and does not switch automat
 With `enable_stream_airplay` on, the add-on advertises an AirPlay receiver on the network. Pick it from the AirPlay output picker on your iPhone, iPad or Mac and start playback, then set a client group's source to the AirPlay stream in Snapweb.
 
 Discovery relies on mDNS, so the add-on runs on the host network. If the receiver does not appear on your device, make sure no other mDNS responder is conflicting on the network.
+
+## Spotify limitations
+Spotify is phasing out the access that librespot depends on. On affected accounts, every track is skipped without any sound and the log shows:
+
+```
+error audio key 0 1
+Unable to load key, continuing without decryption
+```
+
+This happens in all versions of librespot, so updating the add-on does not help. See [librespot issue 1649](https://github.com/librespot-org/librespot/issues/1649) for the current status.
+
+As a workaround, play Spotify on an iPhone, iPad or Mac and send it to the AirPlay stream.
+
+## Streaming from an Android device
+Android has no built-in equivalent of AirPlay, but an app can send audio to the Snapcast server over TCP. [AriaCast](https://github.com/AriaCast/AriaCast-app) is a third-party app that captures the audio on the phone and supports Snapcast. It has not been tested with this add-on.
+
+- The app adds its own stream to the server while it is connected, so nothing has to be configured in the add-on.
+- If the server is not found automatically, add the IP address of Home Assistant by hand.
+- If the phone is on another subnet, allow TCP port 1705 and TCP port 4953 to Home Assistant.
+- Some apps, for example Spotify and YouTube Music, may block audio capture.
 
 ## Configuration
 The following configuration options exist.

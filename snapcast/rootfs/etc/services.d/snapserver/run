@@ -65,8 +65,28 @@ if bashio::config.true 'server.enable_stream_librespot' ; then
 fi
 
 # ------------------------------------------------------------------------------
+# D-Bus and Avahi
+# Needed for AirPlay, and for clients and apps that look up the server with mDNS
+# ------------------------------------------------------------------------------
+bashio::log.info 'Starting D-Bus and Avahi for network discovery...'
+
+# Make sure D-Bus has a machine id and a runtime directory
+dbus-uuidgen --ensure
+mkdir -p /run/dbus
+
+# Both daemons outlive a restart of this service, so only start what is missing
+if ! pgrep dbus-daemon > /dev/null; then
+    rm -f /run/dbus/pid
+    dbus-daemon --system || bashio::log.warning 'Could not start D-Bus'
+fi
+
+if ! pgrep avahi-daemon > /dev/null; then
+    rm -f /run/avahi-daemon/pid
+    avahi-daemon --daemonize --no-chroot || bashio::log.warning 'Could not start Avahi'
+fi
+
+# ------------------------------------------------------------------------------
 # AirPlay (shairport-sync) source
-# Needs D-Bus and Avahi running so the iPhone can discover the receiver
 # ------------------------------------------------------------------------------
 if bashio::config.true 'server.enable_stream_airplay'; then
     airplay_name="AirPlay"
@@ -76,17 +96,6 @@ if bashio::config.true 'server.enable_stream_airplay'; then
     bashio::config.has_value "server.airplay_name" && airplay_name="$(bashio::config server.airplay_name)"
     bashio::config.has_value "server.airplay_device_name" && airplay_device_name="$(bashio::config server.airplay_device_name)"
     bashio::config.has_value "server.airplay_port" && airplay_port="$(bashio::config server.airplay_port)"
-
-    bashio::log.info 'Starting D-Bus and Avahi for AirPlay discovery...'
-
-    # Make sure D-Bus has a machine id and a clean runtime directory
-    dbus-uuidgen --ensure
-    mkdir -p /run/dbus
-    rm -f /run/dbus/pid
-
-    # Start the system bus and the mDNS responder in the background
-    dbus-daemon --system
-    avahi-daemon --daemonize --no-chroot
 
     # Build the shairport-sync config used by the AirPlay source
     airplay_ignore_volume="no"
