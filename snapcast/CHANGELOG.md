@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.8.5]
+* Start Avahi even when AirPlay is disabled, so the server can be discovered
+* Removed armhf, armv7 and i386, since no images are built for them
+* Documented the Spotify (librespot) limitation and casting from Android
+
 ## [0.8.4]
 * Fix image access
 
